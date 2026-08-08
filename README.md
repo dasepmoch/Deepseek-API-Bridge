@@ -245,7 +245,9 @@ The container entrypoint already refreshes the session in a background loop
 - **Token usage is an estimate** — re-counted with a BPE tokenizer (`tiktoken`), not official backend numbers. Accurate to within ~1 token.
 - **Rate limit** 30 req/min per IP by default (change with `RATE_LIMIT_PER_MINUTE`).
 - **Serialized requests** — the PoW solver is not reentrant, so requests are processed one at a time.
-- Vision is not supported yet.
+- **Vision is not supported yet.**
+
+**Context window:** 1M tokens — verified empirically (instructions buried at ~900K and mid-context at ~730K tokens are both followed correctly).
 
 ---
 
