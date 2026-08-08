@@ -1,0 +1,20 @@
+services:
+  bridge:
+    build: .
+    image: deepseek-bridge:0.1.0
+    container_name: deepseek-bridge
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8090"   # bind localhost only — don't expose publicly
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8090
+      - DEEPSEEK_PROFILE_DIR=/app/session/profile
+    volumes:
+      - ./session:/app/session   # keeps login + refresh state on the host
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8090/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -41,13 +41,25 @@ Built around one idea: **make a free DeepSeek account behave like a real API** �
 ## Setup (2 minutes)
 
 ```bash
-git clone https://github.com/dasepmoch/Deepseek-API.git
-cd Deepseek-API
+git clone https://github.com/dasepmoch/Deepseek-API-Bridge.git
+cd Deepseek-API-Bridge
 
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
+
+### Docker (recommended)
+
+The bridge ships as a container so nothing pollutes the host:
+
+```bash
+docker compose up -d --build
+# → OpenAI-compatible API at http://127.0.0.1:8090
+```
+
+Your session lives in `./session` on the host, so login survives container
+restarts. Logs: `docker logs -f deepseek-bridge`.
 
 ### Login — pick one
 
@@ -171,7 +183,19 @@ for chunk in stream:
 
 ---
 
-## Auto-start (systemd)
+## Auto-start
+
+### Docker (recommended)
+
+```bash
+docker compose up -d --build
+systemctl enable --now docker   # make sure Docker starts on boot
+```
+
+Compose sets `restart: unless-stopped`, so the bridge comes back automatically
+after a reboot.
+
+### systemd (bare metal)
 
 Run the server as a service that restarts automatically on boot:
 
@@ -183,10 +207,10 @@ After=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=/path/to/Deepseek-API
+WorkingDirectory=/path/to/Deepseek-API-Bridge
 Environment=PORT=8090
-Environment=DEEPSEEK_PROFILE_DIR=/path/to/Deepseek-API/session/profile
-ExecStart=/path/to/Deepseek-API/venv/bin/python app.py
+Environment=DEEPSEEK_PROFILE_DIR=/path/to/Deepseek-API-Bridge/session/profile
+ExecStart=/path/to/Deepseek-API-Bridge/venv/bin/python app.py
 Restart=always
 
 [Install]
@@ -197,7 +221,8 @@ WantedBy=default.target
 systemctl --user enable --now deepseek-bridge.service
 ```
 
-For periodic session refresh (keeps the token fresh), a systemd timer can run `scripts/refresh_session.py`.
+The container entrypoint already refreshes the session in a background loop
+(`REFRESH_INTERVAL`, default 3h), so no cron/timer is required.
 
 ---
 
@@ -207,7 +232,7 @@ For periodic session refresh (keeps the token fresh), a systemd timer can run `s
 | --- | --- |
 | `deepseek/` | Core library: browser auth/login, HTTP client, PoW solver |
 | `server/` | FastAPI OpenAI-compatible server |
-| `scripts/` | Utilities (session refresh) |
+| `scripts/` | Utilities (session refresh, container entrypoint) |
 | `examples/` | Runnable examples |
 | `app.py` | Server entry point |
 

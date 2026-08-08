@@ -7,16 +7,19 @@ success, 1 only if there is NO usable session at all (needs manual re-login).
 Token-only sessions (created with `python -m deepseek.auth --token <TOKEN>`)
 are kept as-is: we never overwrite a working session with a failed refresh.
 """
+import os
 import sys
 import time
 from pathlib import Path
 
-ROOT = Path("/var/www/Deepseek-API")
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from deepseek.auth import Session, LoginRequired, SESSION_MAX_AGE
 
-PROFILE_DIR = Path("/var/www/Deepseek-API/session/profile-copy")
+# Honor DEEPSEEK_PROFILE_DIR (container sets it to /app/session/profile),
+# fall back to the default profile-copy used by the bare-metal setup.
+PROFILE_DIR = Path(os.getenv("DEEPSEEK_PROFILE_DIR", ROOT / "session" / "profile-copy"))
 SESSION_FILE = ROOT / "session" / "session.json"
 
 
